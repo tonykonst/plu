@@ -1,13 +1,14 @@
-import { Card, Settings, SystemAudio, Updater } from "./components";
+import { DragZone, MacOSBlur, Settings, SystemAudio, Updater } from "./components";
 import { Completion } from "./components/completion";
 import { ChatHistory } from "./components/history";
 import { AudioVisualizer } from "./components/speech/audio-visualizer";
 import { StatusIndicator } from "./components/speech/StatusIndicator";
-import { useTitles } from "./hooks";
+import { useTitles, useWindowDrag } from "./hooks";
 import { useSystemAudio } from "./hooks/useSystemAudio";
 
 const App = () => {
   const systemAudio = useSystemAudio();
+  const { dragWindow } = useWindowDrag();
   // Initialize title management
   useTitles();
   const handleSelectConversation = (conversation: any) => {
@@ -28,8 +29,8 @@ const App = () => {
   };
 
   return (
-    <div className="w-screen h-screen flex overflow-hidden justify-center items-start">
-      <Card className="w-full flex flex-row items-center gap-2 p-2">
+    <div className="w-screen h-screen flex overflow-hidden justify-center items-start rounded-2xl">
+      <MacOSBlur className="w-full flex flex-row items-center gap-2 p-2">
         <SystemAudio {...systemAudio} />
         {systemAudio?.capturing ? (
           <div className="flex flex-row items-center gap-2 justify-between w-full">
@@ -65,7 +66,8 @@ const App = () => {
         </div>
 
         <Updater />
-      </Card>
+        <DragZone onDrag={dragWindow} />
+      </MacOSBlur>
     </div>
   );
 };

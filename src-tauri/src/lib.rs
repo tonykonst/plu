@@ -41,6 +41,25 @@ fn set_window_height(window: tauri::WebviewWindow, height: u32) -> Result<(), St
 }
 
 #[tauri::command]
+fn drag_window(window: tauri::WebviewWindow, delta_x: i32, delta_y: i32) -> Result<(), String> {
+    use tauri::Position;
+    
+    // Get current window position
+    let current_pos = window.outer_position()
+        .map_err(|e| format!("Failed to get window position: {}", e))?;
+    
+    // Calculate new position
+    let new_x = current_pos.x + delta_x;
+    let new_y = current_pos.y + delta_y;
+    
+    // Set new position
+    window.set_position(Position::Physical(tauri::PhysicalPosition { x: new_x, y: new_y }))
+        .map_err(|e| format!("Failed to set window position: {}", e))?;
+    
+    Ok(())
+}
+
+#[tauri::command]
 fn capture_to_base64() -> Result<String, String> {
     let monitors = Monitor::all().map_err(|e| format!("Failed to get monitors: {}", e))?;
     let primary_monitor = monitors
@@ -70,6 +89,7 @@ pub fn run() {
             greet, 
             get_app_version,
             set_window_height,
+            drag_window,
             capture_to_base64,
             shortcuts::get_shortcuts,
             shortcuts::check_shortcuts_registered,
@@ -104,6 +124,30 @@ pub fn run() {
             // Setup global shortcuts
             if let Err(e) = shortcuts::setup_global_shortcuts(app.handle()) {
                 eprintln!("Failed to setup global shortcuts: {}", e);
+            }
+            
+            // Apply macOS vibrancy effect and rounded corners
+            #[cfg(target_os = "macos")]
+            {
+                use tauri::Manager;
+                use window_vibrancy::{apply_vibrancy, NSVisualEffectMaterial, NSVisualEffectState};
+                
+                if let Some(window) = app.get_webview_window("main") {
+                    apply_vibrancy(&window, NSVisualEffectMaterial::HudWindow, Some(NSVisualEffectState::Active), None)
+                        .expect("Failed to apply vibrancy effect");
+                    
+                    // Set rounded corners (macOS 11+) - temporarily disabled due to panic
+                    // if let Ok(ns_window) = window.ns_window() {
+                    //     unsafe {
+                    //         use objc::{msg_send, sel, sel_impl};
+                    //         use objc::runtime::Object;
+                    //         
+                    //         let corner_radius: f64 = 20.0; // 20px radius
+                    //         let ns_window_obj = ns_window as *const Object;
+                    //         let _: () = msg_send![ns_window_obj, setCornerRadius: corner_radius];
+                    //     }
+                    // }
+                }
             }
             
             Ok(())

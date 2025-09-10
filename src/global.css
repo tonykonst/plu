@@ -42,7 +42,7 @@
 }
 
 :root {
-  --radius: 0.625rem;
+  --radius: 1rem; /* 16px - увеличиваем скругления */
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -117,4 +117,29 @@
   body {
     @apply bg-background text-foreground;
   }
+  /* Apply rounded corners to the entire window */
+  html, body, #root {
+    border-radius: 1.25rem; /* 20px - rounded-2xl */
+    overflow: hidden;
+  }
+}
+
+/* macOS Native Vibrancy Effects */
+.macos-vibrancy {
+  /* Completely transparent - let macOS handle the blur */
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+/* Subtle styling for content over vibrancy */
+.macos-vibrancy-content {
+  /* Ensure text is readable over vibrancy */
+  color: var(--foreground);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+/* Dark mode adjustments */
+.dark .macos-vibrancy-content {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
 }
